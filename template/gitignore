@@ -1,0 +1,4 @@
+node_modules/
+.claude/worktrees/
+.claude/skills/__MOD__/.claude-plugin/types/
+*.log
