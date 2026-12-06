@@ -8,7 +8,7 @@
 // <name> is the repo suffix; the plugin name (--mod) defaults to it. --types is the API declarations file
 // to vendor; by default the newest vendor/claude-code/claude-code.d.ts among the claude-mod-* checkouts here.
 
-import { cpSync, existsSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
@@ -37,7 +37,7 @@ export function parseArgs(argv) {
   if (!KEBAB.test(opts.name)) throw new Error(`name "${opts.name}" must be kebab-case`)
   if (!KEBAB.test(opts.mod)) throw new Error(`mod "${opts.mod}" must be kebab-case`)
   if (!opts.description?.trim()) throw new Error('--description "<one line>" is required')
-  if (/[\n"\\]/.test(opts.description)) throw new Error('--description must be one line without quotes or backslashes')
+  if (/[\u0000-\u001f"\\]/.test(opts.description)) throw new Error('--description must be one line without quotes, backslashes or control characters')
   return opts
 }
 
@@ -80,37 +80,55 @@ export function scaffold(opts) {
   if (!typesFile || !existsSync(typesFile.file)) {
     throw new Error('no API declarations to vendor: pass --types <claude-code.d.ts> (the plugin-authoring skill provides it)')
   }
-  const typesText = readFileSync(typesFile.file, 'utf8')
-  const ccVersion = typesVersion(typesText)
+  const typesBytes = readFileSync(typesFile.file)
+  const ccVersion = typesVersion(typesBytes.toString('utf8', 0, 200))
   if (!ccVersion) throw new Error(`${typesFile.file} does not start with "// Written by Claude Code x.y.z"`)
 
-  const fill = (s) =>
-    s.replaceAll('__MOD__', opts.mod).replaceAll('__REPO__', repo).replaceAll('__DESCRIPTION__', opts.description.trim()).replaceAll('__CC_VERSION__', ccVersion)
+  // Replacer functions, so a "$&" or "$$" in the description is copied literally.
+  const values = { __MOD__: opts.mod, __REPO__: repo, __DESCRIPTION__: opts.description.trim(), __CC_VERSION__: ccVersion }
+  const fill = (s) => s.replace(/__(MOD|REPO|DESCRIPTION|CC_VERSION)__/g, (token) => values[token])
+
+  const catalogPath = path.join(repoRoot, '.claude-plugin/marketplace.json')
+  if (opts.marketplace) catalogEntry(catalogPath, opts, repo) // throws on a duplicate before anything is written
 
   cpSync(path.join(repoRoot, 'template'), target, { recursive: true })
+  try {
+    finish(target, fill, opts, typesBytes)
+  } catch (e) {
+    rmSync(target, { recursive: true, force: true })
+    throw e
+  }
+  if (opts.marketplace) addCatalogEntry(catalogPath, opts, repo)
+  return { target, repo, ccVersion, typesFrom: typesFile.file }
+}
+
+function finish(target, fill, opts, typesBytes) {
   for (const file of walk(target)) writeFileSync(file, fill(readFileSync(file, 'utf8')))
   renameSync(path.join(target, '.claude/skills/__MOD__'), path.join(target, `.claude/skills/${opts.mod}`))
   renameSync(path.join(target, 'gitignore'), path.join(target, '.gitignore'))
   renameSync(path.join(target, 'CLAUDE.template.md'), path.join(target, 'CLAUDE.md'))
 
   const vendored = 'vendor/claude-code/claude-code.d.ts'
-  cpSync(typesFile.file, path.join(target, vendored))
+  mkdirSync(path.join(target, 'vendor/claude-code'), { recursive: true })
+  writeFileSync(path.join(target, vendored), typesBytes)
   const pkgPath = path.join(target, 'package.json')
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
   pkg.codeRules = {
     baseline: { 'any-unknown': {}, 'module-state': {} },
-    vendorSha256: { [vendored]: createHash('sha256').update(typesText).digest('hex') },
+    vendorSha256: { [vendored]: createHash('sha256').update(typesBytes).digest('hex') },
   }
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
 
   if (opts.git) execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: target })
-  if (opts.marketplace) addCatalogEntry(path.join(repoRoot, '.claude-plugin/marketplace.json'), opts, repo)
-  return { target, repo, ccVersion, typesFrom: typesFile.file }
 }
 
-export function addCatalogEntry(catalogPath, opts, repo) {
+// The catalog with the new entry appended; throws when the catalog is unreadable or already lists the mod.
+function catalogEntry(catalogPath, opts, repo) {
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'))
+  if (!Array.isArray(catalog.plugins)) throw new Error(`${catalogPath} has no "plugins" array`)
   if (catalog.plugins.some((p) => p.name === opts.mod)) throw new Error(`the catalog already lists "${opts.mod}"`)
+  const url = `https://github.com/0xnicholasy/${repo}.git`
+  if (catalog.plugins.some((p) => p.source?.url === url)) throw new Error(`the catalog already lists ${url}`)
   catalog.plugins.push({
     name: opts.mod,
     source: { source: 'git-subdir', url: `https://github.com/0xnicholasy/${repo}.git`, path: `.claude/skills/${opts.mod}` },
@@ -121,7 +139,11 @@ export function addCatalogEntry(catalogPath, opts, repo) {
     repository: `https://github.com/0xnicholasy/${repo}`,
     license: 'MIT',
   })
-  writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n')
+  return catalog
+}
+
+export function addCatalogEntry(catalogPath, opts, repo) {
+  writeFileSync(catalogPath, JSON.stringify(catalogEntry(catalogPath, opts, repo), null, 2) + '\n')
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

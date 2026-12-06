@@ -35,7 +35,9 @@ test('a scaffolded mod passes its own rules check and typechecks against the rea
   const out = mkdtempSync(path.join(repoRoot, '.tmp', 'new-mod-'))
   try {
     const types = await apiTypes(out)
-    const { target } = scaffold({ name: 'demo', mod: 'demo-mod', description: 'A demo mod.', types, out, marketplace: false, git: true })
+    const { target } = scaffold({ name: 'demo', mod: 'demo-mod', description: 'A demo mod for $& and $$.', types, out, marketplace: false, git: true })
+    const manifest = JSON.parse(readFileSync(path.join(target, '.claude/skills/demo-mod/.claude-plugin/plugin.json'), 'utf8'))
+    assert.equal(manifest.description, 'A demo mod for $& and $$.')
     assert.ok(existsSync(path.join(target, '.claude/skills/demo-mod/hooks/register.tsx')))
     assert.ok(existsSync(path.join(target, '.gitignore')))
     assert.match(readFileSync(path.join(target, 'CLAUDE.md'), 'utf8'), /^# claude-mod-demo\n/)

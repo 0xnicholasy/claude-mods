@@ -56,9 +56,13 @@ async function fetchManifest(entry) {
   const file = `${entry.source.path}/.claude-plugin/plugin.json`
   const headers = { Accept: 'application/vnd.github.raw+json', 'User-Agent': 'claude-mods-catalog-check' }
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-  const res = await fetch(`https://api.github.com/repos/0xnicholasy/${repo}/contents/${file}?ref=main`, { headers })
+  const res = await fetch(`https://api.github.com/repos/0xnicholasy/${repo}/contents/${file}?ref=main`, { headers, signal: AbortSignal.timeout(20000) })
   if (!res.ok) throw new Error(`${entry.name}: could not read ${repo}/${file} on main (HTTP ${res.status})`)
-  return JSON.parse(await res.text())
+  try {
+    return JSON.parse(await res.text())
+  } catch (e) {
+    throw new Error(`${entry.name}: ${repo}/${file} on main is not JSON (${e.message})`)
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
