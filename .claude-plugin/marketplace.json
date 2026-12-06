@@ -41,8 +41,8 @@
         "url": "https://github.com/0xnicholasy/claude-mod-todo-list.git",
         "path": ".claude/skills/todo-list"
       },
-      "description": "Plan trees written by Claude through a plan tool, shown in a pane and status line with live activity.",
-      "version": "0.3.1",
+      "description": "Plan trees written by Claude through a plan tool, shown as a live flowchart in a local web viewer that doubles as a workflow builder (edit, assign owners, approve before Claude starts), a terminal pane and a status line.",
+      "version": "0.5.0",
       "author": {
         "name": "0xnicholasy",
         "url": "https://github.com/0xnicholasy"
