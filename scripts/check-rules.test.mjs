@@ -71,6 +71,33 @@ test('constant lookup tables, types-only modules and commented unknowns pass', (
   )
 })
 
+test('--update-baseline lowers counts but never raises one', () => {
+  const pkgPath = path.join(mod, 'package.json')
+  const original = readFileSync(pkgPath, 'utf8')
+  const file = `${H}/a.ts`
+  const baseOf = () => JSON.parse(readFileSync(pkgPath, 'utf8')).codeRules?.baseline?.['any-unknown'] ?? {}
+  try {
+    // A new uncommented any: the update refuses to add it and the run still fails.
+    withFiles({ [file]: 'export const a = (v: any) => v\n', [`${H}/a.test.ts`]: '' }, () => {
+      const r = spawnSync('node', ['scripts/check-rules.mjs', '--update-baseline'], { cwd: mod, encoding: 'utf8' })
+      assert.equal(r.status, 1)
+      assert.match(r.stderr, /^any-unknown: .*1 found, baseline allows 0/m)
+      assert.equal(baseOf()[file], undefined)
+    })
+    // A file allowed 2 that now has 1: the update lowers it to 1 and the run passes.
+    const pkg = JSON.parse(original)
+    pkg.codeRules = { ...pkg.codeRules, baseline: { 'any-unknown': { [file]: 2 } } }
+    writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
+    withFiles({ [file]: 'export const a = (v: any) => v\n', [`${H}/a.test.ts`]: '' }, () => {
+      const r = spawnSync('node', ['scripts/check-rules.mjs', '--update-baseline'], { cwd: mod, encoding: 'utf8' })
+      assert.equal(r.status, 0, r.stderr)
+      assert.equal(baseOf()[file], 1)
+    })
+  } finally {
+    writeFileSync(pkgPath, original)
+  }
+})
+
 test('an edited vendored file fails vendor-lock', () => {
   const file = path.join(mod, 'vendor/claude-code/claude-code.d.ts')
   const original = readFileSync(file)

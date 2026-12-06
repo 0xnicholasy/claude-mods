@@ -57,7 +57,11 @@ async function fetchManifest(entry) {
   const headers = { Accept: 'application/vnd.github.raw+json', 'User-Agent': 'claude-mods-catalog-check' }
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
   const res = await fetch(`https://api.github.com/repos/0xnicholasy/${repo}/contents/${file}?ref=main`, { headers, signal: AbortSignal.timeout(20000) })
-  if (!res.ok) throw new Error(`${entry.name}: could not read ${repo}/${file} on main (HTTP ${res.status})`)
+  if (!res.ok) {
+    // In CI the token is the workflow's own, which can read only this repo, so a private mod repo also answers 404.
+    const hint = res.status === 404 ? ': the repo or file is missing, or the repo is private and this token cannot read it' : ''
+    throw new Error(`${entry.name}: could not read ${repo}/${file} on main (HTTP ${res.status})${hint}`)
+  }
   try {
     return JSON.parse(await res.text())
   } catch (e) {
