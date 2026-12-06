@@ -83,7 +83,10 @@ Repo: [0xnicholasy/claude-mod-collapse-tools](https://github.com/0xnicholasy/cla
 
 ## How this repo works
 
-This repo holds only the catalog, `.claude-plugin/marketplace.json`. It contains no plugin code. Each entry uses a `git-subdir` source that points at the plugin's own repo and the folder `.claude/skills/<plugin>` inside it. The plugin name in the catalog matches the `name` in that plugin's `plugin.json`.
+This repo holds the catalog, `.claude-plugin/marketplace.json`, and the tooling around it. It contains no plugin code. Each entry uses a `git-subdir` source that points at the plugin's own repo and the folder `.claude/skills/<plugin>` inside it. The plugin name in the catalog matches the `name` in that plugin's `plugin.json`.
+
+- `npm run check` checks the catalog against those rules and against each plugin's `plugin.json` on `main`, runs the tests, and validates the catalog with `claude plugin validate`. CI runs the first two.
+- `node scripts/new-mod.mjs <name> --description "<one line>"` scaffolds a new plugin repo from `template/` and adds its catalog entry.
 
 ## Contributing and issues
 
