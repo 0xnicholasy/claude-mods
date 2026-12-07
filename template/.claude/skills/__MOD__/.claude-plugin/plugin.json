@@ -1,0 +1,13 @@
+{
+  "name": "__MOD__",
+  "version": "0.1.0",
+  "description": "__DESCRIPTION__",
+  "author": {
+    "name": "0xnicholasy",
+    "url": "https://github.com/0xnicholasy"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/0xnicholasy/__REPO__",
+  "repository": "https://github.com/0xnicholasy/__REPO__",
+  "types": "./types/index.d.ts"
+}

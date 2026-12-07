@@ -1,0 +1,13 @@
+{
+  "name": "claude-mods",
+  "private": true,
+  "scripts": {
+    "check:marketplace": "node scripts/check-marketplace.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "validate": "claude plugin validate .",
+    "check": "npm run check:marketplace && npm run test && npm run validate"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

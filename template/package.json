@@ -1,0 +1,14 @@
+{
+  "name": "__REPO__",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "validate": "claude plugin validate .claude/skills/__MOD__",
+    "test": "claude plugin test .claude/skills/__MOD__",
+    "lint:rules": "node scripts/check-rules.mjs",
+    "check": "npm run validate && npm run typecheck && npm run lint:rules && npm run test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
