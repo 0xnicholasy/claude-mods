@@ -10,31 +10,6 @@
   },
   "plugins": [
     {
-      "name": "agents-office",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/0xnicholasy/claude-mod-agents-rpg.git",
-        "path": ".claude/skills/agents-office"
-      },
-      "description": "A pane that shows the session's agents as pixel characters in an office.",
-      "version": "0.1.0",
-      "author": {
-        "name": "0xnicholasy",
-        "url": "https://github.com/0xnicholasy"
-      },
-      "homepage": "https://github.com/0xnicholasy/claude-mod-agents-rpg",
-      "repository": "https://github.com/0xnicholasy/claude-mod-agents-rpg",
-      "keywords": [
-        "agents",
-        "pane",
-        "pixel-art",
-        "office",
-        "visualization"
-      ],
-      "category": "ui",
-      "license": "MIT"
-    },
-    {
       "name": "todo-list",
       "source": {
         "source": "git-subdir",

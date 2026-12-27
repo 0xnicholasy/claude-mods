@@ -7,7 +7,7 @@
   <a href="#install">Install</a> · <a href="#plugins">Plugins</a> · <a href="#requirements">Requirements</a> · <a href="#how-this-repo-works">How this repo works</a>
 </div>
 
-This repo is a catalog of three Claude Code plugins. Each plugin is written as function hooks (TypeScript) and lives in its own repo.
+This repo is a catalog of two Claude Code plugins. Each plugin is written as function hooks (TypeScript) and lives in its own repo.
 
 ## Install
 
@@ -15,7 +15,6 @@ Add the marketplace, then install the plugins you want:
 
 ```
 /plugin marketplace add 0xnicholasy/claude-mods
-/plugin install agents-office@claude-mods
 /plugin install todo-list@claude-mods
 /plugin install collapse-tools@claude-mods
 ```
@@ -39,18 +38,6 @@ Uninstall a plugin or remove the marketplace:
 ```
 
 ## Plugins
-
-### agents-office
-
-Version 0.1.0. A pane that shows the session's agents as pixel characters in an office. Run `/office` to open it. The pane draws an image office in terminals that show images (headless Chromium renders it) and a text office elsewhere.
-
-```
-/plugin install agents-office@claude-mods
-```
-
-Repo: [0xnicholasy/claude-mod-agents-rpg](https://github.com/0xnicholasy/claude-mod-agents-rpg)
-
-![The office drawn as pixel art in a terminal that shows images](https://raw.githubusercontent.com/0xnicholasy/claude-mod-agents-rpg/main/docs/images/office-image-120x40.png)
 
 ### todo-list
 
@@ -78,8 +65,7 @@ Repo: [0xnicholasy/claude-mod-collapse-tools](https://github.com/0xnicholasy/cla
 
 ## Requirements
 
-- A Claude Code version that supports function-hook plugins. The plugin READMEs name the version their API types came from: agents-office 2.1.289, todo-list 2.1.289, collapse-tools 2.1.295 or later. Use a recent Claude Code.
-- agents-office draws in the terminal surface only. Its image office also needs Node 20 or later and headless Chromium (about 150 MB, installed through Playwright). Chromium is optional: without it the office draws as text.
+- A Claude Code version that supports function-hook plugins. The plugin READMEs name the version their API types came from: todo-list 2.1.289, collapse-tools 2.1.295 or later. Use a recent Claude Code.
 
 ## How this repo works
 
@@ -92,7 +78,6 @@ This repo holds the catalog, `.claude-plugin/marketplace.json`, and the tooling 
 
 Open issues and pull requests in the repo of the plugin concerned:
 
-- [claude-mod-agents-rpg issues](https://github.com/0xnicholasy/claude-mod-agents-rpg/issues)
 - [claude-mod-todo-list issues](https://github.com/0xnicholasy/claude-mod-todo-list/issues)
 - [claude-mod-collapse-tools issues](https://github.com/0xnicholasy/claude-mod-collapse-tools/issues)
 
@@ -100,4 +85,4 @@ Use [this repo's issues](https://github.com/0xnicholasy/claude-mods/issues) for 
 
 ## License
 
-This repo is MIT licensed, see [LICENSE](LICENSE). Each plugin is licensed in its own repo. All three plugins are MIT.
+This repo is MIT licensed, see [LICENSE](LICENSE). Each plugin is licensed in its own repo. Both plugins are MIT.
